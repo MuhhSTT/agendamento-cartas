@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agendamento – Cartas da Thuly</title>
+  <style>
+    @import url('[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;600&display=swap)');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #1a0533 0%, #0d0118 60%, #000 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Lato', sans-serif; padding: 2rem 1rem;
+    }
+
+    .stars { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .stars span {
+      position: absolute; width: 2px; height: 2px; background: #fff;
+      border-radius: 50%; opacity: 0; animation: twinkle 4s infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%,100%{opacity:0;transform:scale(1);}
+      50%{opacity:.8;transform:scale(1.4);}
+    }
+
+    .container { position: relative; z-index: 1; width: 100%; max-width: 600px; }
+
+    .card {
+      background: linear-gradient(160deg, rgba(60,10,90,.88) 0%, rgba(20,5,40,.97) 100%);
+      border: 1px solid rgba(200,150,255,.25); border-radius: 20px;
+      padding: 2.5rem 2rem; backdrop-filter: blur(12px);
+      box-shadow: 0 0 60px rgba(140,60,255,.2), 0 20px 40px rgba(0,0,0,.5);
+    }
+
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header .icon { font-size: 3.2rem; display: block; margin-bottom: .4rem; filter: drop-shadow(0 0 14px rgba(200,150,255,.9)); }
+    .header .marca { font-family:'Cinzel',serif; font-size:.75rem; color:rgba(200,150,255,.55); letter-spacing:.2em; text-transform:uppercase; margin-bottom:.3rem; }
+    .header h1 { font-family:'Cinzel',serif; font-size:1.65rem; color:#e8c8ff; text-shadow:0 0 20px rgba(200,150,255,.5); letter-spacing:.04em; }
+    .header p { color:rgba(200,150,255,.55); font-size:.85rem; margin-top:.4rem; font-weight:300; }
+
+    .divider { border:none; border-top:1px solid rgba(200,150,255,.18); margin:1.6rem 0; }
+
+    .section-title {
+      font-family:'Cinzel',serif; font-size:.75rem; color:rgba(200,150,255,.65);
+      text-transform:uppercase; letter-spacing:.14em; margin-bottom:1rem;
+    }
+
+    .field { margin-bottom:1.1rem; }
+
+    label {
+      display:block; font-size:.75rem; color:rgba(220,180,255,.75);
+      margin-bottom:.35rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+    }
+
+    input, select, textarea {
+      width:100%; padding:.72rem 1rem;
+      background:rgba(255,255,255,.05); border:1px solid rgba(200,150,255,.22);
+      border-radius:10px; color:#f0e0ff; font-size:.95rem; font-family:'Lato',sans-serif;
+      transition:border-color .3s, box-shadow .3s, background .3s;
+      appearance:none; -webkit-appearance:none;
+    }
+    textarea { resize:vertical; min-height:75px; }
+    input::placeholder, textarea::placeholder { color:rgba(200,150,255,.28); }
+    input:focus, select:focus, textarea:focus {
+      outline:none; border-color:rgba(200,150,255,.65);
+      background:rgba(255,255,255,.08); box-shadow:0 0 0 3px rgba(160,80,255,.14);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter:invert(.7) sepia(1) saturate(3) hue-rotate(240deg); cursor:pointer;
+    }
+
+    .select-wrapper { position:relative; }
+    .select-wrapper::after {
+      content:'▾'; position:absolute; right:1rem; top:50%;
+      transform:translateY(-50%); color:rgba(200,150,255,.55); pointer-events:none;
+    }
+    select option { background:#1a0533; color:#f0e0ff; }
+
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+    /* CARD INFO DO JOGO */
+    .jogo-info {
+      display:none;
+      background:rgba(120,40,200,.15);
+      border:1px solid rgba(200,150,255,.3);
+      border-radius:14px;
+      padding:1.1rem 1.2rem;
+      margin-bottom:1.2rem;
+      animation:fadeIn .35s ease;
+    }
+    .jogo-info .jogo-titulo {
+      font-family:'Cinzel',serif; font-size:.95rem; color:#e2b8ff;
+      margin-bottom:.5rem; display:flex; align-items:center; gap:.5rem;
+    }
+    .jogo-info .jogo-desc {
+      font-size:.83rem; color:rgba(220,190,255,.75); line-height:1.6;
+    }
+    .jogo-info .jogo-cartas {
+      display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.7rem;
+    }
+    .jogo-info .carta-tag {
+      background:rgba(180,74,255,.2); border:1px solid rgba(180,74,255,.35);
+      border-radius:20px; padding:.2rem .7rem; font-size:.72rem;
+      color:rgba(230,200,255,.85); white-space:nowrap;
+    }
+
+    /* CAIXA PARCEIRO */
+    .parceiro-aviso {
+      display:none;
+      background:rgba(255,100,200,.07);
+      border:1px solid rgba(255,150,220,.3);
+      border-radius:14px;
+      padding:1rem 1.2rem;
+      margin-bottom:1.2rem;
+      animation:fadeIn .35s ease;
+    }
+    .parceiro-aviso .aviso-header {
+      font-family:'Cinzel',serif; font-size:.8rem; color:rgba(255,180,230,.9);
+      text-transform:uppercase; letter-spacing:.1em; margin-bottom:.8rem;
+      display:flex; align-items:center; gap:.5rem;
+    }
+
+    /* AVISO PAGAMENTO */
+    .aviso-pgto {
+      background:rgba(255,195,60,.06);
+      border:1px solid rgba(255,195,60,.25);
+      border-radius:12px; padding:1rem 1.2rem;
+      margin-bottom:1.1rem; text-align:center;
+      font-size:.83rem; color:rgba(255,220,110,.85); line-height:1.65;
+    }
+    .aviso-pgto strong {
+      display:block; font-family:'Cinzel',serif;
+      font-size:.88rem; color:#ffd060; margin-bottom:.4rem;
+    }
+
+    /* BOTÕES */
+    .btn {
+      width:100%; padding:.88rem; border:none; border-radius:12px;
+      font-family:'Cinzel',serif; font-size:.92rem; font-weight:600;
+      cursor:pointer; transition:all .3s; letter-spacing:.05em;
+    }
+    .btn-primary {
+      background:linear-gradient(135deg,#7b2ff7,#b44aff);
+      color:#fff; box-shadow:0 4px 20px rgba(120,50,240,.4);
+      margin-top:.4rem;
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(120,50,240,.6); }
+    .btn-primary:active { transform:translateY(0); }
+
+    .acoes { display:flex; flex-direction:column; gap:.6rem; margin-top:.8rem; }
+
+    .btn-wpp {
+      background:linear-gradient(135deg,#128C7E,#25D366);
+      color:#fff; box-shadow:0 4px 16px rgba(37,211,102,.25);
+      display:none;
+    }
+    .btn-wpp:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(37,211,102,.45); }
+
+    .btn-cal {
+      background:transparent; border:1px solid rgba(200,150,255,.35);
+      color:rgba(220,180,255,.8); font-size:.85rem; display:none;
+    }
+    .btn-cal:hover { background:rgba(200,150,255,.1); border-color:rgba(200,150,255,.6); }
+
+    /* TOAST */
+    .toast {
+      display:none; margin-top:1.1rem; padding:.9rem 1.1rem;
+      border-radius:10px; font-size:.87rem; text-align:center;
+      line-height:1.55; animation:fadeIn .4s ease;
+    }
+    .toast.ok  { background:rgba(100,255,150,.09); border:1px solid rgba(100,255,150,.28); color:#9dffb0; display:block; }
+    .toast.err { background:rgba(255,90,90,.09);   border:1px solid rgba(255,90,90,.28);   color:#ffaaaa; display:block; }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);} }
+
+    @media(max-width:480px){
+      .card{padding:1.8rem 1.1rem;}
+      .row{grid-template-columns:1fr;gap:0;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div class="card">
+
+    <div class="header">
+      <span class="icon">🔮</span>
+      <div class="marca">Cartas da Thuly</div>
+      <h1>Agende sua Consulta</h1>
+      <p>Preencha os dados abaixo e reserve seu horário</p>
+    </div>
+
+    <form id="form" novalidate>
+
+      <!-- ── DADOS DO CLIENTE ── -->
+      <p class="section-title">✦ Seus Dados</p>
+
+      <div class="field">
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" placeholder="Seu nome completo" required />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="nasc">Data de nascimento</label>
+          <input type="date" id="nasc" required />
+        </div>
+        <div class="field">
+          <label for="tel">Seu WhatsApp</label>
+          <input type="tel" id="tel" placeholder="(22) 99912-0306" required />
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- ── TIPO DE CONSULTA ── -->
+      <p class="section-title">✦ Tipo de Consulta</p>
+
+      <div class="field">
+        <label for="jogo">Escolha o método</label>
+        <div class="select-wrapper">
+          <select id="jogo" required>
+            <option value="" disabled selected>Selecione o método desejado</option>
+            <option value="Ferradura">🧲 Ferradura</option>
+            <option value="Templo de Afrodite – Casal">💜 Templo de Afrodite – Casal</option>
+            <option value="Templo de Afrodite – Individual">🌟 Templo de Afrodite – Individual</option>
+            <option value="Reconciliação">💫 Reconciliação</option>
+            <option value="Taça do Amor">💖 Taça do Amor</option>
+            <option value="Caminho do Casal">🌹 Caminho do Casal</option>
+            <option value="Carta Canalizada">✨ Carta Canalizada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- INFO DO JOGO SELECIONADO -->
+      <div class="jogo-info" id="jogoInfo">
+        <div class="jogo-titulo" id="jogoTitulo"></div>
+        <div class="jogo-desc"  id="jogoDesc"></div>
+        <div class="jogo-cartas" id="jogoCartas"></div>
+      </div>
+
+      <!-- AVISO + CAMPOS DO PARCEIRO -->
+      <div class="parceiro-aviso" id="parceiroBox">
+        <div class="aviso-header">💑 Este método é para casais</div>
+        <p style="font-size:.83rem;color:rgba(255,180,230,.7);margin-bottom:.9rem;line-height:1.55;">
+          Para realizar esta consulta, precisamos também dos dados do seu parceiro(a). Preencha abaixo:
+        </p>
+        <div class="field">
+          <label for="nomeP">Nome completo do parceiro(a)</label>
+          <input type="text" id="nomeP" placeholder="Nome do parceiro(a)" />
+        </div>
+        <div class="field">
+          <label for="nascP">Data de nascimento do parceiro(a)</label>
+          <input type="date" id="nascP" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="obs">Observação (opcional)</label>
+        <textarea id="obs" placeholder="Alguma situação específica que deseja focar na consulta..."></textarea>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- ── DATA E HORÁRIO ── -->
+      <p class="section-title">✦ Data e Horário</p>
+
+      <div class="row">
+        <div class="field">
+          <label for="data">Dia da consulta</label>
+          <input type="date" id="data" required />
+        </div>
+        <div class="field">
+          <label for="hora">Horário</label>
+          <div class="select-wrapper">
+            <select id="hora" required>
+              <option value="" disabled selected>Escolha</option>
+              <option>08:00</option><option>08:30</option>
+              <option>09:00</option><option>09:30</option>
+              <option>10:00</option><option>10:30</option>
+              <option>11:00</option><option>11:30</option>
+              <option>13:00</option><option>13:30</option>
+              <option>14:00</option><option>14:30</option>
+              <option>15:00</option><option>15:30</option>
+              <option>16:00</option><option>16:30</option>
+              <option>17:00</option><option>18:00</option>
+              <option>19:00</option><option>20:00</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- AVISO PAGAMENTO -->
+      <div class="aviso-pgto">
+        <strong>💰 Forma de Pagamento</strong>
+        O pagamento é realizado em <b>duas etapas</b>:<br/>
+        <b>50% no agendamento</b> · <b>50% ao finalizar a consulta</b><br/>
+        <span style="font-size:.78rem;opacity:.75;">Após confirmar, você receberá as instruções pelo WhatsApp.</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary">✨ Confirmar Agendamento</button>
+
+      <div class="acoes">
+        <button type="button" class="btn btn-wpp" id="btnWpp">💬 Enviar confirmação pelo WhatsApp</button>
+        <button type="button" class="btn btn-cal" id="btnCal">📅 Salvar no Google Agenda</button>
+      </div>
+
+      <div class="toast" id="toast"></div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  ⚙️  CONFIGURAÇÃO — edite apenas este bloco
+// ═══════════════════════════════════════════════════
+const NUMERO_WPP = '5522999120306'; // DDI+DDD+número sem símbolos
+
+const JOGOS_CASAL = [
+  'Templo de Afrodite – Casal',
+  'Taça do Amor',
+  'Reconciliação',
+  'Caminho do Casal'
+];
+
+const INFO = {
+  'Ferradura': {
+    icon: '🧲',
+    desc: 'Método com 7 cartas dispostas em formato de ferradura, trazendo uma visão ampla da sua vida.',
+    cartas: ['Situação Financeira','Obstáculo','Influência de Pessoas','O que Aprender','Conselho','Possibilidades','Futuro']
+  },
+  'Templo de Afrodite – Casal': {
+    icon: '💜',
+    desc: 'Consulta profunda para casais, analisando a energia, sentimentos, pensamentos, desejos e intenções dos dois lados da relação.',
+    cartas: ['Sua Energia','Energia Dele/a','Seu Sentimento','Sentimento Dele/a','Seus Pensamentos','Pensamentos Dele/a','Seus Desejos','Desejos Dele/a','Suas Intenções','Intenções Dele/a','Futuro','Conselho']
+  },
+  'Templo de Afrodite – Individual': {
+    icon: '🌟',
+    desc: 'Análise individual sob duas perspectivas: sua visão e a visão do baralho, revelando pensamentos, sentimentos e intenções.',
+    cartas: ['Pensamentos (Sua visão)','Sentimental (Sua visão)','Intenções (Sua visão)','Pensamentos (Visão do Baralho)','Sentimental (Visão do Baralho)','Intenções (Visão do Baralho)']
+  },
+  'Reconciliação': {
+    icon: '💫',
+    desc: 'Consulta focada em entender os dois lados de uma separação e as possibilidades de reaproximação.',
+    cartas: ['Como a Pessoa Está','Como Você Está','Como Ela se Sente por Você','O que Esperar','Essa Pessoa Vai Voltar?']
+  },
+  'Taça do Amor': {
+    icon: '💖',
+    desc: 'Leitura em formato de taça, revelando o estado completo do relacionamento dos dois lados.',
+    cartas: ['Estado do Relacionamento','Como Você Está','Como o Outro Está','O que Houve','O que Não Favorece','Futuro','Conselho']
+  },
+  'Caminho do Casal': {
+    icon: '🌹',
+    desc: 'Revela o caminho que o casal está trilhando, apontando forças, obstáculos e o destino da união.',
+    cartas: ['Energia do Casal','Forças','Obstáculos','Caminho a Seguir','Destino da União']
+  },
+  'Carta Canalizada': {
+    icon: '✨',
+    desc: 'Tiragem especial onde mensagens de pessoas vivas ou falecidas são canalizadas — tudo aquilo que a pessoa queria te dizer e sente por você. 🌟 Promoção de lançamento: R$ 30,00.',
+    cartas: ['Mensagem Canalizada','Como Essa Pessoa se Sente','O que Ela Queria te Dizer']
+  }
+};
+// ═══════════════════════════════════════════════════
+
+// Estrelas
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const s = document.createElement('span');
+    s.style.cssText =
+      `left:${(Math.random()*100).toFixed(1)}%;` +
+      `top:${(Math.random()*100).toFixed(1)}%;` +
+      `animation-delay:${(Math.random()*5).toFixed(2)}s;` +
+      `animation-duration:${(3+Math.random()*4).toFixed(2)}s;` +
+      `width:${Math.random()>.75?3:2}px;height:${Math.random()>.75?3:2}px;`;
+    c.appendChild(s);
+  }
+})();
+
+// Data mínima = hoje
+document.getElementById('data').min = new Date().toISOString().split('T')[0];
+
+let agendamento = null;
+
+// ── Mudança no select de jogo ────────────────────
+document.getElementById('jogo').addEventListener('change', function(){
+  const val  = this.value;
+  const info = INFO[val];
+
+  // Info do jogo
+  const box = document.getElementById('jogoInfo');
+  if(info){
+    document.getElementById('jogoTitulo').textContent = info.icon + ' ' + val;
+    document.getElementById('jogoDesc').textContent   = info.desc;
+    const tags = document.getElementById('jogoCartas');
+    tags.innerHTML = info.cartas.map(c=>`<span class="carta-tag">${c}</span>`).join('');
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+
+  // Caixa parceiro
+  const pb = document.getElementById('parceiroBox');
+  const np = document.getElementById('nomeP');
+  const dp = document.getElementById('nascP');
+  if(JOGOS_CASAL.includes(val)){
+    pb.style.display = 'block';
+    np.required = true; dp.required = true;
+  } else {
+    pb.style.display = 'none';
+    np.required = false; dp.required = false;
+    np.value = ''; dp.value = '';
+  }
+});
+
+// ── Utilitários ──────────────────────────────────
+function fmt(iso){ return iso ? new Date(iso+'T12:00:00').toLocaleDateString('pt-BR') : ''; }
+
+function toast(msg, tipo){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${tipo}`;
+  setTimeout(()=>{ t.className='toast'; }, 8000);
+}
+
+function validar(d){
+  if(!d.nome.trim())  return 'Informe seu nome completo.';
+  if(!d.nasc)         return 'Informe sua data de nascimento.';
+  if(!d.tel.trim())   return 'Informe seu WhatsApp.';
+  if(!d.jogo)         return 'Selecione o tipo de consulta.';
+  if(JOGOS_CASAL.includes(d.jogo)){
+    if(!d.nomeP.trim()) return 'Informe o nome do parceiro(a).';
+    if(!d.nascP)        return 'Informe a data de nascimento do parceiro(a).';
+  }
+  if(!d.data)  return 'Selecione o dia da consulta.';
+  if(!d.hora)  return 'Selecione o horário.';
+  return null;
+}
+
+// ── Google Calendar ──────────────────────────────
+function linkCalendar(d){
+  const [Y,M,D] = d.data.split('-');
+  const [h,m]   = d.hora.split(':');
+  const hFim    = String((parseInt(h)+1)%24).padStart(2,'0');
+  const ini = `${Y}${M}${D}T${h
